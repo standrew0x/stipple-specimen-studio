@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stipple Specimen Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #141414; --panel: #1c1c1c; --line: #2c2c2c; --text: #e6e6e2; --dim: #8c8c88;
+    --accent: #e8e6df; --hot: #ff7a3d;
+    font: 12px/1.4 "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+  body { display: grid; grid-template-columns: 340px 1fr; height: 100vh; overflow: hidden; }
+  #panel { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 14px 40px; }
+  h1 { font-size: 13px; font-weight: 500; letter-spacing: .12em; margin: 0 0 4px; }
+  .sub { color: var(--dim); margin-bottom: 14px; }
+  details { border-top: 1px solid var(--line); padding: 8px 0; }
+  summary { cursor: pointer; letter-spacing: .14em; font-size: 11px; color: var(--accent); list-style: none; padding: 2px 0 6px; }
+  summary::before { content: "+ "; color: var(--dim); }
+  details[open] summary::before { content: "– "; }
+  .row { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 8px; margin: 5px 0; }
+  .row label { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row output { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  select, input[type=text], input[type=number], button {
+    font: inherit; color: var(--text); background: #111; border: 1px solid var(--line); border-radius: 3px; padding: 4px 6px;
+  }
+  select { width: 100%; }
+  input[type=color] { width: 100%; height: 24px; border: 1px solid var(--line); background: #111; padding: 0; }
+  button { cursor: pointer; }
+  button:hover { border-color: #555; }
+  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .labels { display: grid; gap: 4px; margin-top: 6px; }
+  .lab { display: grid; grid-template-columns: 1fr 44px 44px 34px 20px; gap: 3px; }
+  .lab input, .lab select { padding: 3px 4px; min-width: 0; }
+  .lab button { padding: 0; color: var(--dim); }
+  .hint { color: var(--dim); font-size: 11px; margin: 4px 0; }
+  #stage { position: relative; display: grid; grid-template-rows: 1fr auto; min-width: 0; }
+  #view { display: grid; place-items: center; overflow: hidden; padding: 20px; }
+  #c { max-width: 100%; max-height: 100%; box-shadow: 0 10px 40px rgba(0,0,0,.5); cursor: grab; touch-action: none; }
+  #c.drag { cursor: grabbing; }
+  #transport { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+  #scrub { flex: 1; }
+  #time { width: 110px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+  #drop { position: absolute; inset: 0; display: none; place-items: center; background: rgba(20,20,20,.85); border: 2px dashed #666; font-size: 14px; letter-spacing: .1em; z-index: 5; }
+  #drop.on { display: grid; }
+  #busy { position: absolute; inset: 0; display: none; place-items: center; background: rgba(10,10,10,.7); z-index: 6; }
+  #busy.on { display: grid; }
+  #busy .box { background: var(--panel); border: 1px solid var(--line); padding: 18px 22px; min-width: 300px; }
+  #bar { height: 4px; background: #333; margin: 10px 0; }
+  #bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  #status { position: absolute; left: 16px; top: 12px; color: var(--dim); font-size: 11px; pointer-events: none; }
+</style>
+</head>
+<body>
+<aside id="panel">
+  <h1>STIPPLE SPECIMEN STUDIO</h1>
+  <div class="sub">Drag the object to turn it · wheel to scale · double-click to reset · drop a .glb anywhere</div>
+  <div id="controls"></div>
+</aside>
+<main id="stage">
+  <div id="view"><canvas id="c"></canvas></div>
+  <div id="transport">
+    <button id="play">Pause</button>
+    <input id="scrub" type="range" min="0" max="239" value="0">
+    <span id="time">0 / 240</span>
+  </div>
+  <div id="status"></div>
+  <div id="drop">DROP .GLB TO LOAD</div>
+  <div id="busy"><div class="box"><div id="busyText">Exporting…</div><div id="bar"><i></i></div><button id="cancel">Cancel</button></div></div>
+</main>
+<script src="vendor/mp4-muxer.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
